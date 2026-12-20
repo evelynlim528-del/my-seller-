@@ -28,7 +28,7 @@ module.exports = async function handler(req, res) {
   const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 
   try {
-    const r = await fetch(`https://googleapis.com{model}:generateContent`, {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
       body: JSON.stringify({
