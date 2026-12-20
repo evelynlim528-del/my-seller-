@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MY Seller AI Closer</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+tailwind.config = { theme: { extend: { fontFamily: {
+  display: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
+  sans: ['Figtree', 'system-ui', 'sans-serif'] },
+  colors: { ink: '#0c0e14', panel: '#141824', line: '#252b3b', mute: '#8a93a8', accent: '#2ee6d6' } } } };
+</script>
+<style>
+  body { background: #0c0e14; }
+  select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238a93a8' stroke-width='2'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+  .spin { animation: spin .8s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+</style>
+</head>
+<body class="font-sans text-slate-200 min-h-screen antialiased">
+<main class="max-w-2xl mx-auto px-5 py-10 sm:py-16">
+
+  <header class="mb-8">
+    <h1 class="font-display font-bold text-3xl sm:text-4xl text-white tracking-tight">MY Seller AI Closer</h1>
+    <p class="mt-2 text-mute">Ready-to-send replies and hooks for Malaysian TikTok Shop sellers and affiliates.</p>
+  </header>
+
+  <section class="rounded-2xl bg-panel border border-line p-5 sm:p-6 space-y-5">
+    <div>
+      <label for="accessCode" class="block text-sm font-medium text-slate-300 mb-1.5">Access code</label>
+      <input id="accessCode" type="password" autocomplete="off" placeholder="Enter the code you received after purchase"
+        class="w-full rounded-lg bg-ink border border-line px-3.5 py-2.5 text-sm placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-accent/60 focus:border-accent/60">
+    </div>
+
+    <hr class="border-line">
+
+    <div>
+      <label for="product" class="block text-sm font-medium text-slate-300 mb-1.5">Product name and price</label>
+      <input id="product" type="text" placeholder="e.g. Wireless Earbuds Pro, RM59"
+        class="w-full rounded-lg bg-ink border border-line px-3.5 py-2.5 text-sm placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-accent/60 focus:border-accent/60">
+    </div>
+
+    <div>
+      <label for="task" class="block text-sm font-medium text-slate-300 mb-1.5">What do you need?</label>
+      <select id="task" class="w-full rounded-lg bg-ink border border-line pl-3.5 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent/60 focus:border-accent/60">
+        <option value="pm">Reply to PM Best Price</option>
+        <option value="bluetick">Follow up on Blue-Tick</option>
+        <option value="hooks">3-Second TikTok Video Hooks</option>
+        <option value="angry">Calm Down Angry Buyer</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="extra" class="block text-sm font-medium text-slate-300 mb-1.5">Buyer's message or extra details <span class="text-mute font-normal">(optional)</span></label>
+      <textarea id="extra" rows="2" placeholder="Paste what the buyer said, or add details like free shipping or stock left"
+        class="w-full rounded-lg bg-ink border border-line px-3.5 py-2.5 text-sm placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-accent/60 focus:border-accent/60 resize-y"></textarea>
+    </div>
+
+    <button id="gen" class="w-full rounded-lg bg-accent text-slate-900 font-semibold py-3 text-sm hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-panel focus:ring-accent disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+      <svg id="spinner" class="spin hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 3a9 9 0 1 0 9 9" stroke-linecap="round"/></svg>
+      <span id="genLabel">Generate</span>
+    </button>
+    <p id="error" role="alert" class="hidden text-sm text-rose-400"></p>
+  </section>
+
+  <section id="outCard" class="hidden mt-6 rounded-2xl bg-panel border border-line">
+    <div class="flex items-center justify-between px-5 sm:px-6 py-3.5 border-b border-line">
+      <h2 class="font-display font-medium text-white">Your result</h2>
+      <button id="copy" class="rounded-lg border border-line px-3 py-1.5 text-sm text-slate-200 hover:border-accent hover:text-accent focus:outline-none focus:ring-2 focus:ring-accent/60 flex items-center gap-1.5">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+        <span id="copyLabel">Copy</span>
+      </button>
+    </div>
+    <div id="output" class="px-5 sm:px-6 py-5 text-[15px] leading-relaxed whitespace-pre-wrap max-w-prose"></div>
+  </section>
+
+  <p class="mt-8 text-xs text-mute">Need an access code? Contact the seller who shared this tool.</p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const TASKS = {
+  pm: 'The buyer sent a PM asking for the best price. Write one short, warm reply that holds the price with value (not a big discount), mentions a small incentive only if the seller supplied one, and ends with a clear push to order now. Then give one even shorter alternative version after a blank line.',
+  bluetick: 'The buyer read the seller\'s message (blue-tick) but never replied. Write 3 short follow-up messages to send at different times (a gentle nudge, a value reminder, a last-call). Label them "Follow-up 1", "Follow-up 2", "Follow-up 3". Never sound pushy or guilt-tripping.',
+  hooks: 'Write 7 punchy opening lines for a TikTok video, each speakable in 3 seconds or less (max 12 words). Mix angles: problem, curiosity, price shock, social proof, "stop scrolling". Numbered list, no extra commentary.',
+  angry: 'The buyer is angry. Write a calm reply that acknowledges the feeling first, apologises once without over-grovelling, takes ownership, offers a concrete next step, and asks for what is needed to fix it. Keep it under 90 words. Then give a shorter version after a blank line.'
+};
+
+function showError(msg) { $('error').textContent = msg; $('error').classList.remove('hidden'); }
+
+async function generate() {
+  const accessCode = $('accessCode').value.trim(), product = $('product').value.trim(), extra = $('extra').value.trim();
+  $('error').classList.add('hidden');
+  if (!accessCode) return showError('Enter your access code.');
+  if (!product) return showError('Enter the product name and price.');
+
+  $('gen').disabled = true; $('spinner').classList.remove('hidden'); $('genLabel').textContent = 'Generating';
+  const prompt = `Product and price: ${product}\n${extra ? 'Buyer message / extra details: ' + extra + '\n' : ''}\nTask: ${TASKS[$('task').value]}`;
+
+  try {
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, accessCode })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Request failed (' + res.status + ')');
+    if (!data.result) throw new Error('No result came back. Try again.');
+    $('output').textContent = data.result;
+    $('outCard').classList.remove('hidden');
+    $('outCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    $('copyLabel').textContent = 'Copy';
+  } catch (err) {
+    showError(err.message.includes('Failed to fetch') ? 'Could not reach the server. Check your connection.' : err.message);
+  } finally {
+    $('gen').disabled = false; $('spinner').classList.add('hidden'); $('genLabel').textContent = 'Generate';
+  }
+}
+
+async function copyOut() {
+  const text = $('output').textContent;
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+    document.execCommand('copy'); t.remove();
+  }
+  $('copyLabel').textContent = 'Copied';
+  setTimeout(() => { $('copyLabel').textContent = 'Copy'; }, 1800);
+}
+
+$('gen').addEventListener('click', generate);
+$('copy').addEventListener('click', copyOut);
+</script>
+</body>
+</html>
